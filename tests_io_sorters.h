@@ -183,4 +183,63 @@ inline void testDeque()
     std::cout << ">>> Deque tests finished.\n";
 }
 
+inline void testSortedStreams()
+{
+    section("SortedStreams Tests");
+
+    // 1. SortedReadOnlyStream из памяти
+    {
+        int arr[] = {5, 1, 9, 3, 7};
+        Sequence<int>* seq = new MutableArraySequence<int>(arr, 5);
+        SortedReadOnlyStream<int> srs(seq);
+        srs.Open();
+        test(srs.Read() == 1, "SortedRead: First element is min");
+        test(srs.Read() == 3, "SortedRead: Second element correct");
+        test(srs.Read() == 5, "SortedRead: Third element correct");
+        test(srs.GetPosition() == 3, "SortedRead: Position tracks correctly");
+        srs.Close(); delete seq;
+    }
+
+    // 2. SortedReadOnlyStream из файла
+    {
+        std::string tmpFile = "sorted_read.tmp";
+        std::ofstream out(tmpFile); out << "9 2 7 1 4"; out.close();
+        SortedReadOnlyStream<int> srs(tmpFile);
+        srs.Open();
+        test(srs.Read() == 1, "SortedReadFile: Sorted first");
+        test(srs.Read() == 2, "SortedReadFile: Sorted second");
+        test(srs.Seek(4) == 4, "SortedReadFile: Seek works");
+        test(srs.Read() == 9, "SortedReadFile: Seek to last");
+        srs.Close(); std::remove(tmpFile.c_str());
+    }
+
+    // 3. SortedWriteOnlyStream в память
+    {
+        SortedWriteOnlyStream<int> sws;
+        sws.Open();
+        sws.Write(5); sws.Write(1); sws.Write(9); sws.Write(3);
+        test(sws.GetPosition() == 4, "SortedWrite: Position matches");
+        const auto& buf = sws.GetSortedBuffer();
+        test(buf[0]==1 && buf[1]==3 && buf[2]==5 && buf[3]==9, "SortedWrite: Buffer stays sorted");
+        sws.Close();
+    }
+
+    // 4. SortedWriteOnlyStream в файл
+    {
+        std::string tmpFile = "sorted_write.tmp";
+        SortedWriteOnlyStream<int> sws(tmpFile);
+        sws.Open();
+        sws.Write(10); sws.Write(2); sws.Write(8); sws.Write(5);
+        sws.Close();
+
+        std::ifstream in(tmpFile);
+        int a, b, c, d;
+        if (in.is_open()) { in >> a >> b >> c >> d; in.close(); }
+        std::remove(tmpFile.c_str());
+        test(a==2 && b==5 && c==8 && d==10, "SortedWriteFile: Output sorted");
+    }
+
+    std::cout << ">>> SortedStreams tests finished.\n";
+}
+
 #endif

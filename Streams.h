@@ -32,7 +32,7 @@ public:
     ReadOnlyStream(const std::string& fname, std::function<T(std::string)> deser = nullptr)
         : source(nullptr), filename(fname), position(0), isOpen(false), canSeek(false), canGoBack(true), deserializer(deser) {}
     
-    void Open()
+    virtual void Open()
     {
         if (isOpen) return;
         if (isFileMode())
@@ -44,7 +44,7 @@ public:
         isOpen = true;
     }
 
-    void Close()
+    virtual void Close()
     {
         if (!isOpen) return;
         if (isFileMode() && fileStream.is_open())
@@ -56,14 +56,14 @@ public:
         return isOpen; 
     }
 
-    bool IsEndOfStream() const
+    virtual bool IsEndOfStream() const
     {
         if (!isOpen) return true;
         if (isFileMode()) return fileStream.eof();
         return source == nullptr || position >= static_cast<size_t>(source->GetLength());
     }
 
-    T Read()
+    virtual T Read()
     {
         if (!isOpen) throw std::runtime_error("Stream not open");
         if (IsEndOfStream()) throw std::runtime_error("End of stream");
@@ -91,14 +91,14 @@ public:
         return val;
     }
 
-    size_t GetPosition() const { 
+    virtual size_t GetPosition() const { 
         return position; 
     }
     bool IsCanSeek() const { 
         return canSeek; 
     }
 
-    size_t Seek(size_t newIndex)
+    virtual size_t Seek(size_t newIndex)
     {
         if (!canSeek || !isOpen) throw std::runtime_error("Seek not supported");
         position = newIndex;
@@ -139,11 +139,11 @@ public:
     WriteOnlyStream(const std::string& fname, std::function<std::string(T)> ser = nullptr)
         : position(0), isOpen(false), filename(fname), toFile(true), serializer(ser) {}
 
-    void Open() { 
+    virtual void Open() { 
         isOpen = true; 
     }
 
-    void Close()
+    virtual void Close()
     {
         if (!isOpen) return;
         if (toFile && !filename.empty())
@@ -174,14 +174,14 @@ public:
         isOpen = false;
     }
 
-    size_t Write(T item)
+    virtual size_t Write(T item)
     {
         if (!isOpen) throw std::runtime_error("Stream not open");
         buffer.PushBack(item);
         return ++position;
     }
 
-    size_t GetPosition() const { 
+    virtual size_t GetPosition() const { 
         return position; 
     }
     const Deque<T>& GetBuffer() const { 

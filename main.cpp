@@ -15,6 +15,7 @@
 #include "LazySequence.h"
 #include "Streams.h"
 #include "StreamSorter.h"
+#include "SortedStreams.h"
 #include "Generator.h"
 #include "Deque.h"
 
@@ -63,6 +64,7 @@ int main()
             testSorter();
             testDeque();
             testMoveSemantics();
+            testSortedStreams();
             std::cout << "\nPassed: " << passed << ", Failed: " << failed << "\n";
         }
         else if (ch == 2) demoStreamPipeline();
