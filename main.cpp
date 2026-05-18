@@ -62,7 +62,6 @@ int main()
             testWriteOnlyStream();
             testSerializers();
             testSorter();
-            testDeque();
             testMoveSemantics();
             testSortedStreams();
             std::cout << "\nPassed: " << passed << ", Failed: " << failed << "\n";

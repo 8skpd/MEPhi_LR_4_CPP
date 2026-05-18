@@ -70,10 +70,15 @@ public:
 
     Sequence<T>* GetSubsequence(int start, int end) override
     {
-        int len = end - start + 1;
-        T* arr = new T[len];
-        for (int i = 0; i < len; ++i) arr[i] = items->Get(start + i);
-        return new MutableArraySequence<T>(arr, len);
+        if (start < 0 || end >= items->GetSize() || end < start) throw IndexOutOfRange();
+        Sequence<T>* res = this->CreateEmpty();
+        for (int i = start; i <= end; ++i)
+        {
+            Sequence<T>* next = res->Append(items->Get(i));
+            delete res;
+            res = next;
+        }
+        return res;
     }
 
     Option<T> TryGet(int index) const override

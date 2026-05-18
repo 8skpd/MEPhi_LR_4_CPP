@@ -62,33 +62,25 @@ public:
         return *this;
     }
 
-    T PopFront() {
+    T PopFront()
+    {
         if (data->GetLength() == 0) throw std::runtime_error("Deque is empty");
         T val = data->GetFirst();
-        if (data->GetLength() == 1) {
-            Sequence<T>* newSeq = data->CreateEmpty();
-            delete data;
-            data = newSeq;
-        } else {
-            Sequence<T>* newSeq = data->GetSubsequence(1, data->GetLength() - 1);
-            delete data;
-            data = newSeq;
-        }
+        Sequence<T>* newSeq = (data->GetLength() == 1) ? data->CreateEmpty() 
+                                                       : data->GetSubsequence(1, data->GetLength() - 1);
+        delete data;
+        data = newSeq;
         return val;
     }
 
-    T PopBack() {
+    T PopBack()
+    {
         if (data->GetLength() == 0) throw std::runtime_error("Deque is empty");
         T val = data->GetLast();
-        if (data->GetLength() == 1) {
-            Sequence<T>* newSeq = data->CreateEmpty();
-            delete data;
-            data = newSeq;
-        } else {
-            Sequence<T>* newSeq = data->GetSubsequence(0, data->GetLength() - 2);
-            delete data;
-            data = newSeq;
-        }
+        Sequence<T>* newSeq = (data->GetLength() == 1) ? data->CreateEmpty() 
+                                                       : data->GetSubsequence(0, data->GetLength() - 2);
+        delete data;
+        data = newSeq;
         return val;
     }
 
@@ -122,14 +114,18 @@ public:
         return true;
     }
 
-    Deque<T> operator+(const Deque<T>& other) const {
+    Deque<T> operator+(const Deque<T>& other) const
+    {
         Deque<T> result;
         delete result.data;
-        Sequence<T>* newSeq = this->data->Clone();
-        for (int i = 0; i < other.data->GetLength(); ++i) {
-            newSeq = newSeq->Append(other.data->Get(i));
+        Sequence<T>* temp = this->data->Clone();
+        for (int i = 0; i < other.data->GetLength(); ++i)
+        {
+            Sequence<T>* next = temp->Append(other.data->Get(i));
+            delete temp;
+            temp = next;
         }
-        result.data = newSeq;
+        result.data = temp;
         return result;
     }
 
@@ -143,68 +139,62 @@ public:
         return os;
     }
 
-    Deque<T>& Sort() {
+    Deque<T>& Sort()
+    {
         int len = data->GetLength();
         if (len <= 1) return *this;
 
         T* arr = new T[len];
         for (int i = 0; i < len; ++i) arr[i] = data->Get(i);
 
-        for (int i = 0; i < len - 1; ++i) {
-            for (int j = 0; j < len - i - 1; ++j) {
-                if (arr[j] > arr[j + 1]) {
-                    T temp = arr[j];
-                    arr[j] = arr[j + 1];
-                    arr[j + 1] = temp;
-                }
-            }
-        }
+        // Пузырьковая сортировка
+        for (int i = 0; i < len - 1; ++i)
+            for (int j = 0; j < len - i - 1; ++j)
+                if (arr[j] > arr[j + 1]) std::swap(arr[j], arr[j + 1]);
 
-        Sequence<T>* sortedSeq = data->CreateEmpty();
-        for (int i = 0; i < len; ++i) {
-            sortedSeq = sortedSeq->Append(arr[i]);
+        Sequence<T>* temp = data->CreateEmpty();
+        for (int i = 0; i < len; ++i)
+        {
+            Sequence<T>* next = temp->Append(arr[i]);
+            delete temp;
+            temp = next;
         }
-        delete data;
-        data = sortedSeq;
         delete[] arr;
+        delete data;
+        data = temp;
         return *this;
     }
 
-    Deque<T>& Merge(Deque<T>& other) {
+    Deque<T>& Merge(Deque<T>& other)
+    {
         if (other.data->GetLength() == 0) return *this;
-        if (data->GetLength() == 0) {
+        if (data->GetLength() == 0)
+        {
             delete data;
             data = other.data->Clone();
             return *this;
         }
 
-        Sequence<T>* res = data->CreateEmpty();
+        Sequence<T>* temp = data->CreateEmpty();
         int i = 0, j = 0;
-        int len1 = data->GetLength();
-        int len2 = other.data->GetLength();
+        int len1 = data->GetLength(), len2 = other.data->GetLength();
 
-        while (i < len1 && j < len2) {
-            T val1 = data->Get(i);
-            T val2 = other.data->Get(j);
-            if (val1 <= val2) {
-                res = res->Append(val1);
-                i++;
-            } else {
-                res = res->Append(val2);
-                j++;
-            }
+        while (i < len1 && j < len2)
+        {
+            T val1 = data->Get(i), val2 = other.data->Get(j);
+            Sequence<T>* next = temp->Append(val1 <= val2 ? val1 : val2);
+            delete temp; temp = next;
+            if (val1 <= val2) i++; else j++;
         }
-        while (i < len1) {
-            res = res->Append(data->Get(i));
-            i++;
+        while (i < len1) { Sequence<T>* next = temp->Append(data->Get(i)); 
+            delete temp; temp = next; i++; 
         }
-        while (j < len2) {
-            res = res->Append(other.data->Get(j));
-            j++;
+        while (j < len2) { Sequence<T>* next = temp->Append(other.data->Get(j)); 
+            delete temp; temp = next; j++; 
         }
 
         delete data;
-        data = res;
+        data = temp;
         return *this;
     }
 

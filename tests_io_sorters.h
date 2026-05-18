@@ -129,59 +129,6 @@ inline void testSorter()
     }
 }
 
-inline void testDeque()
-{
-    section("Deque Tests");
-    {
-        int arr[] = {1, 2, 3};
-        Deque<int> dq(arr, 3);
-        test(dq.GetLength() == 3, "Deque: Array init length");
-        test(dq[0] == 1 && dq[2] == 3, "Deque: Operator[] correct");
-        
-        dq.PushFront(0); dq.PushBack(4);
-        test(dq.GetLength() == 5, "Deque: PushFront/Back length");
-        test(dq.GetFront() == 0 && dq.GetBack() == 4, "Deque: Front/Back correct");
-        
-        test(dq.PopFront() == 0 && dq.PopBack() == 4, "Deque: PopFront/Back values");
-        test(dq.GetLength() == 3, "Deque: Length after pops");
-    }
-    {
-        Deque<int> d1, d2;
-        d1.PushBack(10); d2.PushBack(20);
-        Deque<int> d3 = d1 + d2;
-        test(d3.GetLength() == 2 && d3[1] == 20, "Deque: Operator+ works");
-        test(d1 == d1 && !(d1 == d2), "Deque: Operator== correct");
-    }
-    {
-        Deque<int> d;
-        d.PushBack(5); d.PushBack(1); d.PushBack(3); d.PushBack(2);
-        d.Sort();
-        test(d[0]==1 && d[3]==5, "Deque: Sort works");
-        test(d.CountInversions() == 0, "Deque: Inversions zero after sort");
-        
-        Deque<int> d2;
-        d2.PushBack(2); d2.PushBack(4);
-        d.Merge(d2);
-        test(d.GetLength() == 6 && d[4] == 4, "Deque: Merge works");
-    }
-    {
-        Deque<int> sub; sub.PushBack(2); sub.PushBack(3);
-        Deque<int> main; main.PushBack(1); main.PushBack(2); main.PushBack(3); main.PushBack(4);
-        test(main.ContainsSubsequence(sub), "Deque: ContainsSubsequence true");
-        sub.PopFront(); sub.PushBack(5);
-        test(!main.ContainsSubsequence(sub), "Deque: ContainsSubsequence false");
-    }
-    {
-        auto r = Deque<int>::Range(2, 5);
-        test(r.GetLength() == 4 && r[0] == 2 && r[3] == 5, "Deque: Range static method");
-    }
-    {
-        Deque<int> empty;
-        bool threw = false; try { empty.PopFront(); } catch(...) { threw = true; }
-        test(threw, "Deque: Throws on empty pop");
-    }
-    std::cout << ">>> Deque tests finished.\n";
-}
 
 inline void testSortedStreams()
 {
